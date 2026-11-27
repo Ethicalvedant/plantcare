@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="documentTitle">Smart Plant Care Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='translations.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <div class="brand">
+                <div class="plant-icon">🌱</div>
+                <div>
+                    <h1 data-i18n="headerTitle">Smart Plant Care System</h1>
+                    <p data-i18n="headerSubtitle">Live soil monitoring &amp; automatic watering</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <label class="language-control" for="languageSelect">
+                    <span data-i18n="languageLabel">Language</span>
+                    <select id="languageSelect" aria-label="Language">
+                        <option value="en">English 🇬🇧</option>
+                        <option value="mr">मराठी 🇮🇳</option>
+                        <option value="hi">हिन्दी 🇮🇳</option>
+                    </select>
+                </label>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to night mode">
+                    <span class="theme-icon" aria-hidden="true">☀</span>
+                    <span class="theme-label">Day mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="connection-panel">
+            <span class="status-dot" id="connectionDot"></span>
+            <span data-i18n="connectionLabel">Arduino connection:</span>
+            <strong id="connection" data-i18n="connecting">Connecting...</strong>
+            <span class="connection-note" id="connectionError"></span>
+        </section>
+
+        <section class="cards">
+            <article class="card">
+                <p class="card-label" data-i18n="soilMoisture">Soil moisture</p>
+                <div class="card-value"><span id="moisture">--</span><small>%</small></div>
+                <p class="card-help" data-i18n="moistureHelp">Estimated from sensor raw value</p>
+            </article>
+            <article class="card">
+                <p class="card-label" data-i18n="digitalAdc">Digital ADC Value</p>
+                <div class="card-value adc-reading">
+                    <span class="reading-prefix" data-i18n="reading">Reading:</span>
+                    <span id="raw">--</span>
+                    <span class="reading-range">/ 1023</span>
+                </div>
+                <p class="card-help" data-i18n="adcHelp">Label: 10-bit ADC (Analog-to-Digital Conversion)</p>
+            </article>
+            <article class="card">
+                <p class="card-label" data-i18n="soilCondition">Soil condition</p>
+                <div class="card-value condition" id="soil" data-i18n="waiting">Waiting...</div>
+                <p class="card-help" data-i18n="conditionLegend">WET / DRY / AIR</p>
+            </article>
+            <article class="card">
+                <p class="card-label" data-i18n="waterPump">Water pump</p>
+                <div class="card-value" id="pump" data-i18n="off">OFF</div>
+                <p class="card-help" data-i18n="relayCommand">Arduino relay command</p>
+            </article>
+        </section>
+
+        <section class="chart-card" aria-labelledby="chartTitle">
+            <div class="chart-heading">
+                <div>
+                    <h2 id="chartTitle" data-i18n="chartTitle">Live soil sensor readings</h2>
+                    <p class="chart-latest"><span data-i18n="latestReading">Digital ADC Value — Reading:</span> <strong id="latestGraphValue">--</strong> / 1023</p>
+                </div>
+                <label class="filter-label" for="timeFilter">
+                    <span data-i18n="timeRange">Time range</span>
+                    <select id="timeFilter">
+                        <option value="1" data-i18n="last1Minute">Last 1 minute</option>
+                        <option value="5" data-i18n="last5Minutes">Last 5 minutes</option>
+                        <option value="30" data-i18n="last30Minutes">Last 30 minutes</option>
+                    </select>
+                </label>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="sensorChart" aria-label="Digital ADC values over time" data-i18n-aria-label="chartAria" role="img"></canvas>
+                <p class="chart-message" id="chartMessage" role="status" data-i18n="chartNoData">No sensor data available yet.</p>
+            </div>
+            <div class="chart-legend" aria-label="Reading classifications" data-i18n-aria-label="readingClassifications">
+                <span><i class="legend-dot wet"></i><span data-i18n="wetLegend">Wet (&lt; 500)</span></span>
+                <span><i class="legend-dot dry"></i><span data-i18n="dryLegend">Dry (500–1020)</span></span>
+                <span><i class="legend-dot air"></i><span data-i18n="airLegend">Air (&gt; 1020)</span></span>
+            </div>
+        </section>
+
+        <section class="details-card">
+            <h2 data-i18n="systemInformation">System information</h2>
+            <div class="detail-row"><span data-i18n="safetyLockout">Safety lockout</span><strong id="safety" data-i18n="no">No</strong></div>
+            <div class="detail-row"><span data-i18n="lastUpdate">Last update</span><strong id="updated" data-i18n="waiting">Waiting...</strong></div>
+            <p class="footnote" data-i18n="pumpFootnote">The dashboard displays the pump command reported by Arduino. It does not independently confirm that water is flowing.</p>
+        </section>
+    </main>
+
+    <footer data-i18n="footer">Smart Plant Care Project · Local live dashboard</footer>
+</body>
+</html>
